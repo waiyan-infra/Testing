@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Re-Picture Puzzle Game</title>
+
+<style>
+/* RESET */
+*{margin:0; padding:0; box-sizing:border-box;}
+body{
+    font-family:"Inter", sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    min-height:100vh;
+    background:linear-gradient(135deg,#1f1c2c,#928dab);
+    color:#fff;
+}
+
+/* WRAPPER */
+.game-wrapper{
+    width:95%;
+    max-width:850px;
+    text-align:center;
+    padding:20px;
+}
+
+/* TITLES */
+.title{
+    font-size:2.4rem; font-weight:900;
+    margin-bottom:5px;
+    color:#ffd700;
+    text-shadow:2px 2px 6px rgba(0,0,0,0.7);
+}
+.subtitle{opacity:0.9; margin-bottom:12px;}
+
+/* BUTTONS */
+.controls{
+    display:flex; flex-wrap:wrap;
+    justify-content:center; gap:10px;
+    margin-bottom:10px;
+}
+.btn{
+    padding:0.7rem 1.4rem;
+    border:none; border-radius:25px;
+    cursor:pointer;
+    box-shadow:0 4px 8px rgba(0,0,0,0.3);
+    transition:0.3s;
+    font-weight:600;
+}
+.btn:hover{transform:scale(1.05);}
+.btn.start{background:#ff6584; color:#fff;}
+.btn.record{background:#6c63ff; color:#fff;}
+.btn.menu{background:#ffb74d; color:#fff;}
+.btn.insert{background:#4dd0e1; color:#fff;}
+
+/* LEVEL */
+.level-container{margin-bottom:10px;}
+select{
+    padding:5px 10px;
+    border-radius:5px; border:none; font-weight:bold;
+}
+
+/* TIMER */
+#timer{font-weight:700; color:#ffd700;}
+
+/* BOARD LAYOUT */
+.board-container{
+    display:flex; justify-content:center;
+    align-items:flex-start;
+    gap:20px; flex-wrap:wrap;
+    margin-top:20px;
+}
+
+/* ORIGINAL IMAGE */
+.original-area{
+    position:relative;
+    width:120px; height:120px;
+}
+#original-img{
+    width:100%; height:100%;
+    object-fit:cover;
+    border-radius:6px;
+    border:2px solid #ffd700;
+}
+.blur-overlay{
+    position:absolute;
+    inset:0;
+    backdrop-filter:blur(8px);
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:0.9rem;
+    text-align:center;
+    padding:5px;
+    border-radius:6px;
+}
+
+/* PUZZLE BOARD */
+.puzzle-wrapper{
+    position:relative;
+}
+.puzzle-board{
+    display:grid;
+    border:4px solid #ffd700;
+    border-radius:8px;
+    overflow:hidden;
+    background:#000;
+}
+.puzzle-piece{
+    display:flex; justify-content:center; align-items:center;
+    aspect-ratio:1/1;
+    border:1px solid #fff;
+    background:linear-gradient(135deg,#6a11cb,#2575fc);
+    font-size:1.6rem; font-weight:700;
+}
+.board-overlay{
+    position:absolute;
+    inset:0;
+    backdrop-filter:blur(10px);
+    background:rgba(0,0,0,0.55);
+    display:flex; justify-content:center;
+    align-items:center;
+    text-align:center;
+    font-size:1.2rem;
+    border-radius:8px;
+}
+
+/* POPUP MODAL SYSTEM */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    visibility:hidden;
+    opacity:0;
+    transition:0.2s;
+}
+.modal.show{
+    visibility:visible;
+    opacity:1;
+}
+.modal-box{
+    background:#2c2c2c;
+    padding:20px;
+    border-radius:15px;
+    width:85%;
+    max-width:350px;
+    text-align:center;
+    box-shadow:0 4px 12px rgba(0,0,0,0.4);
+}
+.modal-box h2{margin-bottom:15px;}
+.modal-btn{
+    padding:10px 15px;
+    margin-top:10px;
+    width:100%;
+    border:none; border-radius:10px;
+    cursor:pointer; font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="game-wrapper">
+    <h1 class="title">Re-Picture Puzzle</h1>
+    <p class="subtitle">Click or slide tiles to solve the puzzle!</p>
+
+    <!-- BUTTONS -->
+    <div class="controls">
+        <button class="btn start">Start</button>
+        <button class="btn record">Record</button>
+        <button class="btn menu">Menu</button>
+        <button class="btn insert">Insert</button>
+    </div>
+
+    <!-- LEVEL -->
+    <div class="level-container">
+        <label>Level:</label>
+        <select>
+            <option>3x3</option>
+            <option>4x4</option>
+            <option>5x5</option>
+        </select>
+    </div>
+
+    <!-- TIMER -->
+    <div id="timer">Time: 00:00</div>
+
+    <!-- BOARD AREA -->
+    <div class="board-container">
+
+        <!-- ORIGINAL IMAGE -->
+        <div class="original-area">
+            <img id="original-img" src="">
+            <div class="blur-overlay">Insert から画像を挿入</div>
+        </div>
+
+        <!-- PUZZLE BOARD -->
+        <div class="puzzle-wrapper">
+            <div class="puzzle-board" 
+                 style="grid-template-columns: repeat(3,120px); grid-template-rows: repeat(3,120px);">
+                <div class="puzzle-piece">1</div>
+                <div class="puzzle-piece">2</div>
+                <div class="puzzle-piece">3</div>
+                <div class="puzzle-piece">4</div>
+                <div class="puzzle-piece">5</div>
+                <div class="puzzle-piece">6</div>
+                <div class="puzzle-piece">7</div>
+                <div class="puzzle-piece">8</div>
+                <div class="puzzle-piece">9</div>
+            </div>
+            <div class="blur-overlay board-overlay">Insert から画像を挿入</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ▣ MENU MODAL -->
+<div class="modal" id="menuModal">
+    <div class="modal-box">
+        <h2>MENU</h2>
+        <button class="modal-btn">ゲームを続ける</button>
+        <button class="modal-btn" id="restart">最初からやり直す</button>
+        <button class="modal-btn">TOPに戻る</button>
+        <button class="modal-btn">ログアウト</button>
+    </div>
+</div>
+
+<!-- ▣ RECORD MODAL -->
+<div class="modal" id="recordModal">
+    <div class="modal-box">
+        <h2>過去の記録</h2>
+        <p>（記録がここに表示されます…）</p>
+        <button class="modal-btn">ゲームを続ける</button>
+    </div>
+</div>
+
+<!-- ▣ RESTART CONFIRM -->
+<div class="modal" id="confirmModal">
+    <div class="modal-box">
+        <h2>本当にやり直しますか？</h2>
+        <button class="modal-btn" style="background:#ff6584;">はい</button>
+        <button class="modal-btn" style="background:#6c63ff;">いいえ</button>
+    </div>
+</div>
+
+<script>
+// Simple modal opening logic
+document.querySelector(".menu").onclick = () =>
+    document.querySelector("#menuModal").classList.add("show");
+
+document.querySelector(".record").onclick = () =>
+    document.querySelector("#recordModal").classList.add("show");
+
+// Restart confirm
+document.querySelector("#restart").onclick = () => {
+    document.querySelector("#menuModal").classList.remove("show");
+    document.querySelector("#confirmModal").classList.add("show");
+};
+
+// Close modals by clicking outside
+document.querySelectorAll(".modal").forEach(modal=>{
+    modal.onclick = e=>{
+        if(e.target === modal) modal.classList.remove("show");
+    };
+});
+</script>
+
+</body>
+</html>
